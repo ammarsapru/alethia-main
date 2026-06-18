@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: alethia-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    plan: standard  # 2GB RAM required for GeoCLIP + PyTorch
+    envVars:
+      - key: SERP_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: AIORNOT_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: ENABLE_WAYBACK_DATE_CHECKS
+        value: "false"
+      - key: SOURCE_VERIFICATION_MAX_SOURCES
+        value: "60"

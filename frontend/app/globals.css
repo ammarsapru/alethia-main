@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden; /* prevents scrollbars unless needed */
+}
+
+.light-theme {
+  --sb-track: #ffffff;
+  --sb-thumb: #dc2626; /* Red-600 */
+  --sb-thumb-hover: #ef4444; /* Red-500 */
+  --sb-thumb-border: #ffffff;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --sb-track: #000000;
+  --sb-thumb: #1e3a8a; /* Deep blue */
+  --sb-thumb-hover: #3b82f6; /* Bright blue */
+  --sb-thumb-border: #000000;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), sans-serif;
+  transition: background-color 0.3s ease;
+}
+
+/* Custom Scrollbar - Black and Blue Theme */
+::-webkit-scrollbar, .custom-scrollbar::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track, .custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--sb-track);
+  border-left: 1px solid rgba(59, 130, 246, 0.1);
+}
+
+::-webkit-scrollbar-thumb, .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  border: 3px solid var(--sb-thumb-border);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover, .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-thumb-hover);
+}
+
+/* Firefox Support */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) var(--sb-track);
+}
+
+@layer utilities {
+  .futuristic-panel {
+    position: relative;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .futuristic-panel:hover {
+    border-color: rgba(59, 130, 246, 0.6);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+  }
+
+  .futuristic-panel::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid #3b82f6;
+    border-left: 2px solid #3b82f6;
+  }
+
+  .futuristic-panel::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 10px;
+    height: 10px;
+    border-bottom: 2px solid #3b82f6;
+    border-right: 2px solid #3b82f6;
+  }
+
+  .grid-background {
+    background-image: 
+      linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .glow-text {
+    text-shadow: 0 0 10px rgba(59, 130, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.3);
+  }
+
+  .glow-box {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+  }
+}
+
+@keyframes scan {
+  0%, 100% {
+    top: 0;
+    opacity: 0.2;
+  }
+  50% {
+    top: 100%;
+    opacity: 1;
+  }
+}
+
+.animate-scan {
+  animation: scan 2s ease-in-out infinite;
+}

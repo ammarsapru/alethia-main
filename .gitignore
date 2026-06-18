@@ -1,0 +1,94 @@
+# Python virtual environment (project venv is named Alethia/)
+Alethia/
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# ============================================================
+# SECRETS — NEVER COMMIT
+# ============================================================
+.env
+.env.local
+.env.*.local
+# Google Cloud service account key (project-specific filename)
+backend/keen-sight-486201-q7-9e8e8583c3da.json
+# Generic pattern for any GCP service account key files added later
+backend/*-[0-9a-z]*-[0-9a-z]*.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+.vercel/
+
+# Uploaded images (runtime artifacts)
+backend/static/uploads/
+
+# Debug / test data files — API response snapshots
+backend/lens_response.json
+backend/serpresponse.json
+backend/response.json
+backend/routers/serpResponse.json
+backend/routers/serpresponse.json
+backend/routers/testDataforAON.json
+backend/routers/bingReverseImageSearch/sample_response.json
+backend/routers/yandexReverseImageSearch/sample_response.json
+
+# Test images
+backend/routers/exiftest/
+backend/routers/geolocationtest.jpg
+backend/routers/image.png
+
+# Internal dev / planning docs
+filetree.txt
+frontendChanges.txt
+mainChanges.txt
+backendChanges.txt
+backend/backendChanges.txt
+PLAN_*.md
+CHANGELOG.md
+CODEX_PROJECT_MEMORY.md
+backend/DEPENDENCY_MEMORY.md
+backend/routers/nextwork.txt
+backend/routers/dockerinfo.txt
+frontend/files_being_removed_for_nextjs.txt
+frontend/project_backup.txt
+resume_project_audit.txt
+payment.txt
+image_location.html
+
+# Session logs
+logs/
+
+# GitHub Copilot / Claude Code instructions (internal tooling)
+.github/
+
+# Orphaned root-level files (not part of the app) — anchored to root only
+/main.py
+/package.json
+/package-lock.json
+
+# Logs
+*.log
+*.log.*
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# PyTorch / HuggingFace cache (large model files)
+*.pt
+*.bin
+*.safetensors
