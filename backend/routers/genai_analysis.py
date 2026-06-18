@@ -188,10 +188,50 @@ def format_data_for_prompt(
     ai_conf = ai_analysis.get("ai_id_confidence", 0)
     human_conf = ai_analysis.get("human_confidence", 0)
 
+    # Strip location fields from exif_data — they are reported separately below with
+    # explicit source labels to prevent Gemini from misattributing GeoCLIP estimates as EXIF GPS.
+    GPS_KEYS = {"GPS Location", "GPS Coordinates Decimal", "Estimated Locations"}
+    exif_display = {k: v for k, v in (exif_data or {}).items() if k not in GPS_KEYS}
+
+    # Determine whether a true camera-embedded GPS coordinate exists
+    raw_gps_location = (exif_data or {}).get("GPS Location", "")
+    gps_coords = (exif_data or {}).get("GPS Coordinates Decimal")
+    has_true_exif_gps = bool(gps_coords) and "Estimated:" not in str(raw_gps_location)
+
+    if has_true_exif_gps:
+        exif_gps_line = f"EXIF GPS (camera-embedded): {raw_gps_location} | decimal: {gps_coords}"
+    else:
+        exif_gps_line = "EXIF GPS (camera-embedded): NONE — this image has no GPS coordinates in its EXIF block."
+
+    geoclip_locations = (exif_data or {}).get("Estimated Locations") or []
+    if geoclip_locations:
+        top = geoclip_locations[0]
+        geoclip_line = (
+            f"GeoCLIP visual ML estimate (NOT EXIF — inferred from image pixels, not camera metadata): "
+            f"lat={top['lat']:.6f}, lon={top['lon']:.6f}, confidence={top['confidence']:.4f}. "
+            f"All {len(geoclip_locations)} candidates: {json.dumps(geoclip_locations, ensure_ascii=False)}"
+        )
+    else:
+        geoclip_line = "GeoCLIP visual ML estimate: not available."
+
+    loc = location_analysis or {}
+    selected_src = loc.get("selected_source", "none")
+    selected_coords = loc.get("selected_coordinates")
+    gemini_loc = loc.get("gemini_location")
+
     return f"""
     === FORENSIC DATA START ===
-    [EXIF METADATA]
-    {exif_data}
+    [EXIF METADATA — camera/device info only; GPS is reported in its own section below]
+    {json.dumps(exif_display, ensure_ascii=False, default=str)}
+
+    [GPS COORDINATES — SOURCE DISAMBIGUATION (CRITICAL: attribute each coordinate set correctly)]
+    {exif_gps_line}
+    {geoclip_line}
+    Gemini AI location inference (visual context, from structured first pass): {json.dumps(gemini_loc, ensure_ascii=False)}
+    Reconciled primary location selected by pipeline: source={selected_src}, coords={json.dumps(selected_coords, ensure_ascii=False)}
+    RULE: When you write your report, never say "EXIF metadata shows coordinates X,Y" unless EXIF GPS above is PRESENT (not NONE).
+    If the coordinates come from GeoCLIP, label them as "GeoCLIP visual estimate" with their confidence score.
+    If they come from Gemini inference, label them as "AI-inferred location".
 
     [AI DETECTION TECHNICAL ANALYSIS]
     Verdict: {verdict}
@@ -213,7 +253,7 @@ def format_data_for_prompt(
     {json.dumps(biases or {}, ensure_ascii=False)}
 
     [LOCATION SIGNALS]
-    {json.dumps(location_analysis or {}, ensure_ascii=False)}
+    {json.dumps(loc, ensure_ascii=False)}
 
     [SOURCE IMAGE-PRESENCE CHECKS]
     Summary: {json.dumps(verification_summary, ensure_ascii=False)}

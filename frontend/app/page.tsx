@@ -1053,44 +1053,61 @@ export default function Home() {
     return { html, width, height };
   };
 
-  const exportRenderedReport = async (format: 'png' | 'pdf') => {
-    const rendered = await buildRenderedExportHtml();
-    if (!rendered) return;
-    const response = await fetch(`${API_BASE_URL}/export/rendered.${format}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(rendered),
-    });
-    if (!response.ok) {
-      const detail = await response.text();
-      throw new Error(detail || `Unable to export ${format.toUpperCase()} report`);
-    }
-    downloadBlob(await response.blob(), `alethia-report.${format}`);
-  };
-
   const exportReport = async (format: 'png' | 'pdf') => {
     if (!result || exportingFormat) return;
     setError(null);
     setExportingFormat(format);
     await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     try {
-      // The old full-DOM capture path is preserved above in exportRenderedReport.
-      // It was too slow and inherited unreadable live-theme styles in exports.
-      // await exportRenderedReport(format);
-      const response = await fetch(`${API_BASE_URL}/export/report.${format}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          report: result,
-          chat_history: chatMessages,
-          theme: isDarkMode ? 'dark' : 'light',
-        }),
+      const html2canvas = (await import('html2canvas')).default;
+      const { jsPDF } = await import('jspdf');
+
+      const el = reportRef.current;
+      if (!el) throw new Error('Report element not found');
+
+      // Hide Leaflet tile layers — cross-origin tiles can't be captured by html2canvas
+      const tilePanes = el.querySelectorAll<HTMLElement>('.leaflet-tile-pane');
+      tilePanes.forEach(p => { p.style.visibility = 'hidden'; });
+
+      const canvas = await html2canvas(el, {
+        useCORS: true,
+        allowTaint: false,
+        scale: 2,
+        backgroundColor: isDarkMode ? '#000000' : '#ffffff',
+        scrollX: 0,
+        scrollY: -window.scrollY,
+        windowWidth: el.scrollWidth,
+        width: el.scrollWidth,
+        height: el.scrollHeight,
+        logging: false,
       });
-      if (!response.ok) {
-        const detail = await response.text();
-        throw new Error(detail || `Unable to export ${format.toUpperCase()} report`);
+
+      // Restore tile layers
+      tilePanes.forEach(p => { p.style.visibility = ''; });
+
+      if (format === 'png') {
+        canvas.toBlob(blob => { if (blob) downloadBlob(blob, 'alethia-report.png'); }, 'image/png');
+      } else {
+        const imgData = canvas.toDataURL('image/jpeg', 0.92);
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const imgH = (canvas.height / canvas.width) * pageW;
+        let heightLeft = imgH;
+        let yOffset = 0;
+
+        pdf.addImage(imgData, 'JPEG', 0, yOffset, pageW, imgH);
+        heightLeft -= pageH;
+
+        while (heightLeft > 0) {
+          yOffset -= pageH;
+          pdf.addPage();
+          pdf.addImage(imgData, 'JPEG', 0, yOffset, pageW, imgH);
+          heightLeft -= pageH;
+        }
+
+        pdf.save('alethia-report.pdf');
       }
-      downloadBlob(await response.blob(), `alethia-report.${format}`);
     } catch (err: any) {
       console.error('Export Error:', err);
       setError(err.message || 'Unable to export report');

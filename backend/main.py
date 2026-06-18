@@ -4,6 +4,9 @@ faulthandler.enable()
 if sys.platform == "win32":
     import asyncio
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    # Force UTF-8 output on Windows so emoji/non-ASCII in source titles don't crash log_stage
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 from dotenv import load_dotenv
 from pathlib import Path
